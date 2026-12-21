@@ -215,7 +215,8 @@
   #status { position: absolute; left: 20px; right: 20px; bottom: 100%; text-align: center; pointer-events: none; padding-bottom: 4px; text-shadow: 0 0 6px #fff7e6; }
   @keyframes wiggle { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-7deg) scale(1.06); } 40% { transform: rotate(6deg) scale(1.06); } 60% { transform: rotate(-4deg); } 80% { transform: rotate(3deg); } }
   .wiggle { animation: wiggle 1s ease-in-out 3; }
-  #libBtn.wiggle { animation: wiggle 1.2s ease-in-out infinite; animation-delay: 1.5s; }
+  #libBtn.wiggle, #rec.wiggle { animation: wiggle 1.2s ease-in-out infinite; animation-delay: .8s; }
+  #rec.wiggle { animation-delay: 1.4s; }
   /* Geräusche-Kiste als Fenster von unten */
   #library { position: fixed; left: 0; right: 0; bottom: 0; z-index: 200; max-height: 58dvh; display: flex; flex-direction: column;
              border-radius: 28px 28px 0 0; border-top: none; padding: 6px 16px 14px; box-shadow: 0 -8px 24px rgba(0,0,0,.25);
@@ -321,6 +322,8 @@
     <input id="sName" maxlength="20" autocomplete="off">
     <label for="reclimit">Eine Aufnahme darf höchstens so lang sein</label>
     <select id="reclimit"><option value="1">1 Minute</option><option value="3" selected>3 Minuten</option><option value="5">5 Minuten</option></select>
+    <label for="lanesSel">So viele Spuren gibt es</label>
+    <select id="lanesSel"><option value="1">1 Spur</option><option value="2">2 Spuren</option><option value="3">3 Spuren</option><option value="4">4 Spuren</option><option value="5">5 Spuren</option></select>
     <details id="credits">
       <summary>Woher kommen die Sounds?</summary>
       <p>Alle eingebauten Sounds dürfen frei benutzt, verändert und weitergegeben werden, auch im fertigen Hörspiel.</p>
@@ -815,7 +818,9 @@ const SOUND_LIB = [
 </script>
 <script>
 let pps = 80;              // Pixel pro Sekunde (ändert sich beim Zoomen)
-const LANES = 3;
+const MAX_LANES = 5;
+let LANES = 3;                                      // in den Einstellungen 1 bis 5 (Version 18)
+try { const n = parseInt(localStorage.getItem("hwLanes"), 10); if (n >= 1 && n <= MAX_LANES) LANES = n; } catch (e) {}
 const MAXSEC = 3600;       // längste mögliche Zeitleiste: 60 Minuten
 let total = 60;            // sichtbare Länge der Zeitleiste in Sekunden (wächst mit den Blöcken)
 const MINLEN = 0.5;        // so kurz darf ein Block höchstens werden
@@ -865,11 +870,12 @@ function registerAudio(audio, raw, name) {
 }
 
 // Spuren und Lineal aufbauen
-for (let i = 0; i < LANES; i++) {
-  const l = document.createElement("div");
-  l.className = "lane";
-  lanesEl.appendChild(l);
+function setLanes(n) {
+  LANES = Math.max(1, Math.min(MAX_LANES, n));
+  while (lanesEl.children.length < LANES) { const l = document.createElement("div"); l.className = "lane"; lanesEl.appendChild(l); }
+  while (lanesEl.children.length > LANES) lanesEl.lastElementChild.remove();
 }
+setLanes(LANES);
 const ruler = document.getElementById("ruler");
 
 // Einrasten und Lineal passen sich dem Zoom an
@@ -1596,11 +1602,14 @@ const library = document.getElementById("library");
 const libBtn = document.getElementById("libBtn");
 function learned(k) { try { localStorage.setItem(k, "1"); } catch (e) {} }
 function knows(k) { try { return localStorage.getItem(k) === "1"; } catch (e) { return false; } }
-if (!knows("hwSeenLib")) libBtn.classList.add("wiggle");
+const WIGGLE_SEC = 10;                                // so lange wackeln Aufnehmen und Geräusche nach dem Start
+const wiggleBtns = [libBtn, document.getElementById("rec")];
+function stopWiggle() { wiggleBtns.forEach(b => b.classList.remove("wiggle")); }
+function startWiggle() { wiggleBtns.forEach(b => b.classList.add("wiggle")); clearTimeout(startWiggle.t); startWiggle.t = setTimeout(stopWiggle, WIGGLE_SEC * 1000); }
+startWiggle();
+wiggleBtns.forEach(b => b.addEventListener("click", stopWiggle));
 function openLib() {
   library.classList.add("open");
-  libBtn.classList.remove("wiggle");
-  learned("hwSeenLib");
 }
 function closeLib() { library.classList.remove("open"); stopPreview(); }
 libBtn.onclick = () => library.classList.contains("open") ? closeLib() : openLib();
@@ -1629,7 +1638,11 @@ library.addEventListener("pointerdown", e => {
 // Leere Spuren zeigen "hierher ziehen"
 function markEmpty() { [...lanesEl.children].forEach((l, i) => l.classList.toggle("empty", !blocks.some(b => b.track === i))); }
 const renderBase = render;
-render = function () { renderBase(); markEmpty(); };
+render = function () {
+  const need = blocks.reduce((m, b) => Math.max(m, b.track + 1), 0);   // z. B. nach Rückgängig: fehlende Spur wieder anlegen
+  if (need > LANES) { setLanes(need); lanesSel.value = String(LANES); }
+  renderBase(); markEmpty();
+};
 
 // ---------- Aufnehmen ----------
 // ---------- iPhone: Audio-Sitzung (Version 17) ----------
@@ -1690,6 +1703,20 @@ let recTimer = null;
 const recLimit = document.getElementById("reclimit");
 try { const v = localStorage.getItem("recLimit"); if (v && [...recLimit.options].some(o => o.value === v)) recLimit.value = v; } catch (e) {}
 recLimit.onchange = () => { try { localStorage.setItem("recLimit", recLimit.value); } catch (e) {} };
+const lanesSel = document.getElementById("lanesSel");
+lanesSel.value = String(LANES);
+lanesSel.onchange = () => {
+  const n = parseInt(lanesSel.value, 10);
+  const used = blocks.reduce((m, b) => Math.max(m, b.track + 1), 0);
+  if (n < used) {                                   // auf den Spuren, die wegfallen würden, liegt noch etwas
+    lanesSel.value = String(LANES);
+    flash("Auf Spur " + used + " liegen noch Geräusche. Erst wegräumen, dann Spuren abschalten.");
+    return;
+  }
+  setLanes(n);
+  try { localStorage.setItem("hwLanes", String(n)); } catch (e) {}
+  render();
+};
 
 // ---------- Aufnehmen ohne Mikrofon-Erlaubnis (z. B. am iPhone auf der Claude-Seite) ----------
 // Dann nimmt die Kamera- oder Sprachmemo-App auf, und wir holen uns den Ton aus der Datei.
@@ -2132,6 +2159,8 @@ async function openProject(file, silent) {
     nextId = meta.nextId || (Math.max(0, ...blocks.map(b => b.id)) + 1);
     nextBuf = meta.nextBuf || (Math.max(0, ...Object.keys(buffers).map(Number)) + 1);
     recCount = meta.recCount || 0;
+    const need = blocks.reduce((m, b) => Math.max(m, b.track + 1), 0);
+    if (need > LANES) { setLanes(need); lanesSel.value = String(LANES); try { localStorage.setItem("hwLanes", String(LANES)); } catch (e) {} }
     selected = null; undoStack = []; dirty = false;
     if (!silent) welcome.classList.add("hidden");
     render();
