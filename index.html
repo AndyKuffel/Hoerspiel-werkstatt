@@ -197,34 +197,82 @@
     #turnTip:not(.off) { display: flex; align-items: center; gap: 10px; background: #fff3df; color: #8a5a1a; font-size: 15px; font-weight: bold; padding: 6px 12px; }
     #turnTip button { margin-left: auto; border: none; background: none; font-size: 18px; color: #8a5a1a; }
   }
-  @media (orientation: landscape) and (max-height: 520px) {
-    body { display: grid; grid-template-columns: minmax(0, 1fr) 260px; grid-template-rows: auto minmax(0, 1fr) auto; }
+
+  /* ---------- Version 18: kinderleicht ---------- */
+  header { flex-wrap: nowrap; }
+  header h1 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  #zoom { display: none !important; }
+  #menuBtn { background: #fff; color: #ff7a3d; }
+  #stage { touch-action: pan-x pan-y; }                 /* zwei Finger = unser eigener Zoom statt Seiten-Zoom */
+  .lane.empty::after { content: "👆 Geräusch hierher ziehen"; position: absolute; left: 24px; top: 50%; transform: translateY(-50%);
+                       font-size: 20px; font-weight: bold; color: rgba(138,90,26,.45); pointer-events: none; white-space: nowrap; }
+  /* Unten nur zwei große Knöpfe */
+  #palette { justify-content: center; gap: 22px; padding: 14px 20px; position: relative; }
+  #palette .btn.big { font-size: 26px; padding: 16px 34px; border-radius: 999px; box-shadow: 0 6px 0 rgba(0,0,0,.25); }
+  #rec { background: #e74c3c; color: #fff; }
+  #libBtn { background: #8e44ad; color: #fff; }
+  #status { position: absolute; left: 20px; right: 20px; bottom: 100%; text-align: center; pointer-events: none; padding-bottom: 4px; text-shadow: 0 0 6px #fff7e6; }
+  @keyframes wiggle { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-7deg) scale(1.06); } 40% { transform: rotate(6deg) scale(1.06); } 60% { transform: rotate(-4deg); } 80% { transform: rotate(3deg); } }
+  .wiggle { animation: wiggle 1s ease-in-out 3; }
+  #libBtn.wiggle { animation: wiggle 1.2s ease-in-out infinite; animation-delay: 1.5s; }
+  /* Geräusche-Kiste als Fenster von unten */
+  #library { position: fixed; left: 0; right: 0; bottom: 0; z-index: 200; max-height: 58dvh; display: flex; flex-direction: column;
+             border-radius: 28px 28px 0 0; border-top: none; padding: 6px 16px 14px; box-shadow: 0 -8px 24px rgba(0,0,0,.25);
+             transform: translateY(110%); transition: transform .28s ease; }
+  #library.open { transform: translateY(0); }
+  #library.open.away { transform: translateY(110%); }  /* beim Ziehen aus dem Weg */
+  #libHead { display: flex; align-items: center; gap: 10px; }
+  #libGrip { width: 60px; height: 6px; border-radius: 3px; background: #e0cfae; margin: 4px auto 6px; }
+  #libClose { border: none; background: #ffe9bf; color: #8a5a1a; font-size: 26px; font-weight: bold; width: 52px; height: 52px; border-radius: 50%; flex: none; cursor: pointer; }
+  #libtabs { flex: 1; flex-wrap: nowrap; overflow-x: auto; gap: 8px; padding-bottom: 2px; }
+  .tab { border-radius: 18px; padding: 8px 16px; font-size: 20px; flex: none; }
+  #libsounds { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 12px; overflow-y: auto; overflow-x: hidden;
+               border-top: none; padding: 12px 4px 6px; min-height: 0; align-items: stretch; }
+  #libsounds .empty { grid-column: 1 / -1; text-align: center; padding: 20px; }
+  .tile { border: none; border-radius: 22px; color: #fff; cursor: pointer; touch-action: none; padding: 10px 6px 8px; display: flex; flex-direction: column;
+          align-items: center; gap: 2px; box-shadow: 0 5px 0 rgba(0,0,0,.22); font-family: inherit; }
+  .tile .e { font-size: 50px; line-height: 1.1; pointer-events: none; }
+  .tile .n { font-size: 14px; font-weight: bold; pointer-events: none; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .tile .pv { display: none; }
+  .tile.playing { animation: wiggle .6s ease-in-out infinite; outline: 4px solid #fff; box-shadow: 0 0 0 7px rgba(0,0,0,.25); }
+  .tile:active { transform: scale(.96); }
+  /* Menü für Eltern */
+  #menu { background: rgba(0,0,0,.55); }
+  #menu .card { background: #fff; border-radius: 28px; padding: 20px 22px; width: min(460px, 94vw); max-height: 92dvh; overflow-y: auto; box-shadow: 0 12px 0 rgba(0,0,0,.2); }
+  #menu h2 { margin: 0 0 12px; color: #ff7a3d; }
+  #menu .btn { display: block; width: 100%; margin: 8px 0; text-align: left; font-size: 19px; background: #fff3df; color: #333; }
+  #menu #save { background: #3498db; color: #fff; }
+  #menu #folderBtn { margin: 8px 0; padding: 12px 22px; font-size: 19px; background: #fff3df; color: #333; }
+  #menu #menuClose { background: #eee; color: #555; text-align: center; margin-top: 14px; }
+  @media (max-width: 820px) {
+    header h1 { flex: 1; font-size: 18px; }
+    #palette .btn.big { font-size: 20px; padding: 12px 24px; }
+    .tile .e { font-size: 38px; } #libsounds { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; }
+    .tab { font-size: 16px; padding: 6px 12px; }
+  }
+  @media (orientation: landscape) and (max-height: 520px) {   /* Handy quer */
     .long { display: none; } .short { display: inline; }
-    #dock { display: flex; flex-direction: column; grid-column: 2; grid-row: 1 / 4; min-height: 0; border-left: 4px solid #ff7a3d; background: #fff; }
-    header { grid-column: 1; grid-row: 1; flex-wrap: nowrap; padding: 4px 8px; gap: 6px; overflow-x: auto; }
-    header h1 { display: none; }
-    header .btn, header .btn.small, header .btn.z { font-size: 15px; padding: 5px 10px; box-shadow: 0 3px 0 rgba(0,0,0,.2); }
-    #zoom { gap: 4px; } #zslider, .hint { display: none; }
-    #stage { grid-column: 1; grid-row: 2; padding: 2px 0; }
+    header { padding: 4px 10px; gap: 8px; }
+    header h1 { font-size: 16px; }
+    header .btn, header .btn.small { font-size: 15px; padding: 5px 12px; box-shadow: 0 3px 0 rgba(0,0,0,.2); }
+    #stage { padding: 2px 0; }
     .ruler { height: 18px; } .tick { font-size: 11px; }
     :root { --laneH: 58px; }
     .lane { margin: 5px 0; border-radius: 12px; }
+    .lane.empty::after { font-size: 14px; }
     .block { top: 4px; height: calc(var(--laneH) - 8px); border-radius: 12px; }
     .block .emoji { font-size: 24px; } .block .name { font-size: 11px; } .block .bimg { width: 28px; height: 28px; border-radius: 8px; }
     .handle { width: 12px; } .handle.L { border-radius: 12px 0 0 12px; } .handle.R { border-radius: 0 12px 12px 0; } .handle::after { height: 22px; }
-    #selbar { grid-column: 1; grid-row: 3; padding: 4px 8px; font-size: 14px; gap: 8px; }
-    #selbar.hidden { display: flex !important; visibility: hidden; }   /* Platz bleibt, nichts springt */
+    #selbar { padding: 4px 8px; font-size: 14px; gap: 8px; }
     #symBtn { font-size: 14px; padding: 4px 10px; } #vol { width: 120px; }
-    #library { flex: 1; border-top: none; padding: 6px 8px; display: flex; flex-direction: column; min-height: 0; }
-    #libtabs { flex-wrap: wrap; gap: 4px; }
-    .tab { padding: 4px 8px; font-size: 13px; border-radius: 10px; }
-    #folderBtn { font-size: 13px; padding: 4px 8px; margin-left: 0; }
-    #libsounds { flex-wrap: wrap; overflow-x: hidden; overflow-y: auto; align-content: flex-start; flex: 1; min-height: 0; padding: 6px 0; gap: 6px; }
-    .pal { touch-action: pan-y; font-size: 13px; padding: 6px 8px; box-shadow: 0 3px 0 rgba(0,0,0,.2); }
-    .pal .e { font-size: 20px; margin-right: 3px; } .pal .pv { width: 22px; height: 22px; line-height: 22px; font-size: 11px; margin-left: 4px; }
-    #palette { border-top: 3px solid #ff7a3d; padding: 6px 8px; gap: 6px; }
-    #palette .btn { font-size: 13px; padding: 6px 8px; box-shadow: 0 3px 0 rgba(0,0,0,.2); }
-    #status { font-size: 12px; flex-basis: 100%; order: 9; }
+    #palette { padding: 6px 10px; gap: 14px; }
+    #palette .btn.big { font-size: 17px; padding: 8px 20px; box-shadow: 0 4px 0 rgba(0,0,0,.25); }
+    #library { max-height: 82dvh; padding: 2px 10px 8px; }
+    #libGrip { margin: 2px auto 4px; } #libClose { width: 40px; height: 40px; font-size: 20px; }
+    .tab { font-size: 14px; padding: 4px 10px; }
+    #libsounds { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; padding-top: 8px; }
+    .tile { padding: 6px 4px; border-radius: 16px; } .tile .e { font-size: 30px; } .tile .n { font-size: 12px; }
+    #status { font-size: 13px; }
   }
 </style>
 </head>
@@ -315,14 +363,27 @@
   <div class="recHint">Zum Beenden auch die Leertaste oder Enter drücken</div>
 </div>
 
+<div id="menu" class="overlay hidden">
+  <div class="card">
+    <h2>📁 Menü</h2>
+    <button class="btn" id="save">💾 Als MP3 speichern (zum Verschicken)</button>
+    <button class="btn" id="projSave">📁 Projekt sichern</button>
+    <button class="btn" id="projOpen">📂 Projekt öffnen</button>
+    <button class="btn" id="projNew">🧹 Neues Hörspiel</button>
+    <button class="btn" id="load">🎵 Eigenen Sound laden</button>
+    <button class="btn" id="folderBtn">📦 Viele Sounds in die Kiste</button>
+    <button class="btn" id="gear">⚙ Einstellungen</button>
+    <button class="btn" id="home">🏠 Startbildschirm</button>
+    <button class="btn" id="menuClose">Zurück</button>
+  </div>
+</div>
+
 <header>
   <h1>🎧 Hörspiel-Werkstatt<span id="hello"></span></h1>
-  <button class="btn small" id="home" title="Startbildschirm">🏠</button>
-  <button class="btn small" id="gear" title="Einstellungen">⚙</button>
+  <button class="btn" id="menuBtn" title="Speichern, Öffnen, Einstellungen">📁<span class="long"> Menü</span></button>
   <div id="zoom">🔍 <button class="btn z" id="zout">−</button><input type="range" id="zslider" min="0" max="1000"><button class="btn z" id="zin">+</button><button class="btn z" id="zfit">Alles</button></div>
   <button class="btn small" id="undo" title="Rückgängig (Strg+Z)" disabled>↶</button>
   <button class="btn" id="del" disabled title="Ausgewählten Block löschen">🗑</button>
-  <button class="btn" id="save" style="background:#3498db;color:#fff" title="Als MP3 speichern">💾 <span class="long">Als Datei speichern</span><span class="short">MP3</span></button>
   <button class="btn" id="play">▶ Abspielen</button>
 </header>
 
@@ -345,21 +406,18 @@
 <div id="dock">
 <div id="turnTip">📱↻ Tipp: Handy quer halten, dann ist mehr Platz. <button id="turnOff" title="Tipp ausblenden">✕</button></div>
 <div id="library">
-  <div id="libtabs"></div>
+  <div id="libGrip"></div>
+  <div id="libHead"><div id="libtabs"></div><button id="libClose" title="Kiste zumachen">✕</button></div>
   <div id="libsounds"></div>
   <input type="file" id="folderFile" webkitdirectory directory multiple hidden>
 </div>
 
 <div id="palette">
-  <button class="btn" id="rec">🎤 Aufnehmen</button>
-  <button class="btn" id="load" style="background:#8e44ad;color:#fff">📂 Sound<span class="long"> laden</span></button>
-  <input type="file" id="file" accept="audio/*" multiple hidden>
   <span id="status"></span>
-  <button class="btn proj" id="projSave">📁 <span class="long">Projekt </span>sichern</button>
-  <button class="btn proj" id="projOpen">📂 <span class="long">Projekt </span>öffnen</button>
-  <button class="btn proj" id="projNew" title="Leeres Hörspiel anfangen">🧹 Neu</button>
+  <button class="btn big" id="rec">🎤 Aufnehmen</button>
+  <button class="btn big" id="libBtn">🎵 Geräusche</button>
+  <input type="file" id="file" accept="audio/*" multiple hidden>
   <input type="file" id="projFile" hidden>
-  <span class="hint">Zoom: Schieberegler oder Strg + Mausrad · Eigene Sounds: Knopf oder Datei auf eine Spur ziehen · Sounds aus der Kiste auf eine Spur ziehen, ▶ = probehören · Block anfassen = verschieben · Griffe = zuschneiden · Doppelklick = kopieren · 🎨 = eigenes Symbol</span>
 </div>
 </div><!-- /dock -->
 
@@ -910,11 +968,6 @@ function renderTabs() {
   };
   for (const c of CATS) addTab(c.id, c.name, false);
   for (const f of folders) addTab("f:" + f.name, "📁 " + f.name, true);
-  const fb = document.createElement("button");
-  fb.className = "btn"; fb.id = "folderBtn"; fb.textContent = TOUCH ? "📁 Sounds in die Kiste" : "📁 Sound-Ordner laden";
-  fb.title = "Einen ganzen Ordner mit Sounds als eigene Palette laden";
-  fb.onclick = () => folderFile.click();
-  libtabsEl.appendChild(fb);
 }
 
 function renderLib() {
@@ -929,10 +982,10 @@ function renderLib() {
   for (const key of keys) {
     const it = libItems[key];
     const b = document.createElement("button");
-    b.className = "btn pal";
+    b.className = "tile";
     b.style.background = it.color;
-    b.innerHTML = `<span class="e">${esc(it.emoji)}</span>${esc(it.name)}<span class="pv" title="Probehören">▶</span>`;
-    b.title = "Klicken = an Spur 1 anhängen · Ziehen = auf eine Spur legen · ▶ = probehören";
+    b.innerHTML = `<span class="e">${esc(it.emoji)}</span><span class="n">${esc(it.name)}</span><span class="pv">▶</span>`;
+    b.title = "Antippen = anhören · auf eine Spur ziehen = einsetzen";
     attachPaletteDrag(b, it);
     libsoundsEl.appendChild(b);
   }
@@ -1227,7 +1280,6 @@ function attachPaletteDrag(btn, it) {
   btn.addEventListener("pointerdown", ev => {
     if (ev.button) return;
     ev.preventDefault();
-    if (ev.target.closest(".pv")) { preview(it, btn); return; }       // ▶ = nur probehören
     const w = Math.max(40, it.len * pps), hgt = 94;
     const ghost = document.createElement("div");
     ghost.className = "block ghost";
@@ -1235,10 +1287,15 @@ function attachPaletteDrag(btn, it) {
     ghost.innerHTML = `<div class="emoji">${esc(it.emoji)}</div><div class="name">${esc(it.name)}</div>`;
     document.body.appendChild(ghost);
     const x0 = ev.clientX, y0 = ev.clientY;
-    let moved = false;
+    let moved = false, swipe = false;
     const clearOver = () => [...lanesEl.children].forEach(l => l.classList.remove("over"));
     trackPointer((cx, cy) => {
-      if (!moved && Math.hypot(cx - x0, cy - y0) > 6) { moved = true; ghost.style.display = "flex"; }
+      if (swipe) return;
+      if (!moved && Math.hypot(cx - x0, cy - y0) > 10) {
+        if (Math.abs(cx - x0) > 1.6 * Math.abs(cy - y0)) { swipe = true; return; }   // seitlich gewischt = Reiter wechseln
+        moved = true; ghost.style.display = "flex"; stopPreview();
+        library.classList.add("away");                                             // Kiste rutscht weg, alle Spuren sind frei
+      }
       if (!moved) return;
       ghost.style.left = (cx - w / 2) + "px";
       ghost.style.top = (cy - hgt / 2) + "px";
@@ -1247,14 +1304,17 @@ function attachPaletteDrag(btn, it) {
       if (li >= 0) lanesEl.children[li].classList.add("over");
     }, (cx, cy, cancelled) => {
       ghost.remove(); clearOver();
-      if (cancelled) return;                                  // es wurde gewischt (Reihe gescrollt), nicht gezogen
+      if (moved) setTimeout(() => library.classList.remove("away"), 350);
+      if (cancelled) return;
+      if (swipe) { switchTab(cx < x0 ? 1 : -1); return; }
       if (moved) {
         const li = laneAt(cy);
         if (li < 0) return;                                   // außerhalb losgelassen: nichts passiert
         const t = timeline.getBoundingClientRect();
         placeItem(it, li, Math.max(0, Math.round((cx - t.left - w / 2) / pps / snap()) * snap()));
-      } else {                                                // nur angeklickt: an die erste freie Stelle auf Spur 1
-        placeItem(it, 0);
+        learned("hwDragged");
+      } else {                                                // nur angetippt: anhören
+        preview(it, btn);
       }
     });
   });
@@ -1461,6 +1521,81 @@ stage.addEventListener("wheel", e => {
   setZoom(pps * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX - stage.getBoundingClientRect().left);
 }, { passive: false });
 
+// Zwei Finger auf den Spuren = zoomen (Version 18)
+let pinch = null;
+stage.addEventListener("touchstart", e => {
+  if (e.touches.length === 2) {
+    const [a, b] = e.touches;
+    pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), pps };
+  }
+}, { passive: true });
+stage.addEventListener("touchmove", e => {
+  if (!pinch || e.touches.length !== 2) return;
+  e.preventDefault();
+  const [a, b] = e.touches;
+  const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+  const mid = (a.clientX + b.clientX) / 2 - stage.getBoundingClientRect().left;
+  setZoom(pinch.pps * d / pinch.d, mid);
+}, { passive: false });
+stage.addEventListener("touchend", e => { if (e.touches.length < 2) pinch = null; });
+// Safari am iPad/iPhone: eigenes Seiten-Zoomen verhindern
+document.addEventListener("gesturestart", e => e.preventDefault());
+
+// ---------- Menü (Version 18) ----------
+const menuEl = document.getElementById("menu");
+document.getElementById("menuBtn").onclick = () => menuEl.classList.remove("hidden");
+menuEl.addEventListener("click", e => {                    // jeder Knopf im Menü macht es danach zu
+  if (e.target === menuEl || e.target.closest(".btn")) menuEl.classList.add("hidden");
+});
+document.getElementById("folderBtn").onclick = () => folderFile.click();
+
+// ---------- Geräusche-Kiste als Fenster (Version 18) ----------
+const library = document.getElementById("library");
+const libBtn = document.getElementById("libBtn");
+function learned(k) { try { localStorage.setItem(k, "1"); } catch (e) {} }
+function knows(k) { try { return localStorage.getItem(k) === "1"; } catch (e) { return false; } }
+if (!knows("hwSeenLib")) libBtn.classList.add("wiggle");
+function openLib() {
+  library.classList.add("open");
+  libBtn.classList.remove("wiggle");
+  learned("hwSeenLib");
+  if (!knows("hwDragged")) {                              // beim ersten Mal wackeln die Kacheln: "fass mich an!"
+    [...libsoundsEl.querySelectorAll(".tile")].forEach((t, i) => {
+      t.classList.remove("wiggle"); void t.offsetWidth;
+      t.style.animationDelay = (0.3 + i * 0.08) + "s"; t.classList.add("wiggle");
+      t.addEventListener("animationend", () => { t.classList.remove("wiggle"); t.style.animationDelay = ""; }, { once: true });
+    });
+  }
+}
+function closeLib() { library.classList.remove("open"); stopPreview(); }
+libBtn.onclick = () => library.classList.contains("open") ? closeLib() : openLib();
+document.getElementById("libClose").onclick = closeLib;
+function tabIds() { return CATS.map(c => c.id).concat(folders.map(f => "f:" + f.name)); }
+function switchTab(dir) {
+  const ids = tabIds(), i = ids.indexOf(libTab);
+  const n = ids[(i + dir + ids.length) % ids.length];
+  if (n === libTab) return;
+  libTab = n; renderTabs(); renderLib();
+  const on = libtabsEl.querySelector(".tab.on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+}
+// Wischen auf freier Fläche der Kiste wechselt auch den Reiter
+library.addEventListener("pointerdown", e => {
+  if (e.target.closest(".tile, .tab, button")) return;
+  const x0 = e.clientX, y0 = e.clientY;
+  const up = ev => {
+    window.removeEventListener("pointerup", up);
+    const dx = ev.clientX - x0, dy = ev.clientY - y0;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > 1.6 * Math.abs(dy)) switchTab(dx < 0 ? 1 : -1);
+    else if (dy > 70 && Math.abs(dy) > 1.6 * Math.abs(dx) && e.target.closest("#libGrip, #libHead")) closeLib();  // nach unten wischen = zu
+  };
+  window.addEventListener("pointerup", up);
+});
+
+// Leere Spuren zeigen "hierher ziehen"
+function markEmpty() { [...lanesEl.children].forEach((l, i) => l.classList.toggle("empty", !blocks.some(b => b.track === i))); }
+const renderBase = render;
+render = function () { renderBase(); markEmpty(); };
+
 // ---------- Aufnehmen ----------
 // ---------- iPhone: Audio-Sitzung (Version 17) ----------
 // "playback": Ton kommt auch, wenn der Stummschalter am iPhone an ist. Beim Aufnehmen "play-and-record".
@@ -1553,6 +1688,7 @@ memoFile.onchange = () => importVoice(memoFile);
 
 recBtn.onclick = async () => {
   if (mediaRec) { mediaRec.stop(); return; }
+  closeLib();
   statusEl.textContent = "";
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { showRecAlt(); return; }
   let stream;
