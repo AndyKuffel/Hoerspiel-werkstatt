@@ -356,7 +356,8 @@
 <div id="recAlt" class="overlay hidden">
   <div class="card">
     <h2>🎤 Ich darf das Mikrofon nicht benutzen</h2>
-    <p class="small" id="micHint">Am iPhone: Einstellungen → Apps → Safari → Mikrofon → „Erlauben“. Dann die Seite neu laden.</p>
+    <p id="micWhy" style="font-weight:bold;color:#8a3a1a;margin:4px 0;-webkit-user-select:text;user-select:text"></p>
+    <p class="small" id="micHint">Am iPad/iPhone: in Safari links in der Adressleiste auf „aA“ (bzw. das Seiten-Symbol) → Website-Einstellungen → Mikrofon → „Erlauben“. Oder Einstellungen → Apps → Safari → Mikrofon. Dann die Seite neu laden.</p>
     <p>Oder so geht's trotzdem:</p>
     <button class="btn" id="altCam">🎥 Mit der Kamera aufnehmen</button>
     <p class="small">Einfach ein Video drehen und dabei sprechen. Ich nehme nur den Ton.</p>
@@ -966,6 +967,7 @@ async function preview(it, btn) {
   try {
     const audio = await decodeItem(it);
     if (pvBtn !== btn) return;
+    if (!mediaRec) audioSession("playback");
     if (!pvCtx) pvCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (pvCtx.state !== "running") await pvCtx.resume();
     if (pvBtn !== btn) return;
@@ -1627,8 +1629,9 @@ render = function () { renderBase(); markEmpty(); };
 // ---------- Aufnehmen ----------
 // ---------- iPhone: Audio-Sitzung (Version 17) ----------
 // "playback": Ton kommt auch, wenn der Stummschalter am iPhone an ist. Beim Aufnehmen "play-and-record".
+// Wichtig: Steht die Sitzung auf "playback", verweigert Safari das Mikrofon. Darum erst beim Abspielen setzen
+// und vor der Aufnahme auf "play-and-record" umstellen.
 function audioSession(type) { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) {} }
-audioSession("playback");
 
 // ---------- Live-Anzeige während der Aufnahme ----------
 const meterEl = document.getElementById("recMeter");
@@ -1687,7 +1690,12 @@ recLimit.onchange = () => { try { localStorage.setItem("recLimit", recLimit.valu
 // Dann nimmt die Kamera- oder Sprachmemo-App auf, und wir holen uns den Ton aus der Datei.
 const recAlt = document.getElementById("recAlt");
 const camFile = document.getElementById("camFile"), memoFile = document.getElementById("memoFile");
-function showRecAlt() { recAlt.classList.remove("hidden"); }
+function showRecAlt(why) {
+  document.getElementById("micWhy").textContent = why || "";
+  if (navigator.standalone || matchMedia("(display-mode: standalone)").matches)    // als App vom Home-Bildschirm geöffnet
+    document.getElementById("micHint").textContent = "Als App vom Home-Bildschirm hat die Werkstatt eine eigene Mikrofon-Erlaubnis. Wenn sie einmal abgelehnt wurde: App ganz schließen und neu öffnen. Hilft das nicht, das Symbol vom Home-Bildschirm löschen, die Seite in Safari öffnen, dort einmal aufnehmen und „Erlauben“ tippen, dann wieder zum Home-Bildschirm hinzufügen.";
+  recAlt.classList.remove("hidden");
+}
 document.getElementById("altCam").onclick = () => { recAlt.classList.add("hidden"); camFile.click(); };
 document.getElementById("altMemo").onclick = () => { recAlt.classList.add("hidden"); memoFile.click(); };
 document.getElementById("altCancel").onclick = () => recAlt.classList.add("hidden");
@@ -1718,16 +1726,33 @@ recBtn.onclick = async () => {
   if (mediaRec) { mediaRec.stop(); return; }
   closeLib();
   statusEl.textContent = "";
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { showRecAlt(); return; }
+  if (!window.isSecureContext) { showRecAlt("Die Seite ist nicht sicher geöffnet (keine https-Adresse)."); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showRecAlt("Dieser Browser gibt das Mikrofon nicht frei. Öffne die Seite direkt in Safari (nicht in einer anderen App)."); return; }
+  if (!window.MediaRecorder) { showRecAlt("Dieser Browser kann nicht aufnehmen (MediaRecorder fehlt). Bitte iPadOS/iOS aktualisieren."); return; }
+  if (pvSrc || pvBtn) stopPreview();
+  if (ctx) stopPlay();
+  audioSession("play-and-record");                    // muss VOR getUserMedia passieren
   let stream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: true });
   } catch (err) {
-    showRecAlt();                                     // kein Mikrofon erlaubt: Kamera oder Sprachmemo als Umweg
-    return;
+    let err2 = err;
+    try {                                             // zweiter Versuch mit neutraler Sitzung
+      audioSession("auto");
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (e2) { err2 = e2; }
+    if (!stream) {
+      audioSession("auto");
+      const name = (err2 && err2.name) || "Fehler";
+      const why = name === "NotAllowedError" ? "Das Mikrofon ist für diese Seite gesperrt."
+                : name === "NotFoundError" ? "Ich finde kein Mikrofon."
+                : name === "NotReadableError" ? "Das Mikrofon wird gerade von einer anderen App benutzt."
+                : "Das Mikrofon ließ sich nicht starten.";
+      showRecAlt(why + " (" + name + (err2 && err2.message ? ": " + err2.message : "") + ")");
+      return;
+    }
   }
   const chunks = [];
-  audioSession("play-and-record");
   const recType = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t));
   try { mediaRec = recType ? new MediaRecorder(stream, { mimeType: recType }) : new MediaRecorder(stream); }
   catch (e) { mediaRec = new MediaRecorder(stream); }
@@ -1737,7 +1762,7 @@ recBtn.onclick = async () => {
     clearInterval(recTimer);
     stopMeter();
     stream.getTracks().forEach(t => t.stop());
-    audioSession("playback");
+    audioSession("auto");
     mediaRec = null;
     recBtn.classList.remove("recording");
     recBtn.textContent = "🎤 Aufnehmen";
