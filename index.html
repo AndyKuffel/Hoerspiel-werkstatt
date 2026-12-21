@@ -1,11 +1,12 @@
 <!doctype html>
 <html lang="de">
 <head>
+<!-- © 2026 Andreas Kuffel – alle Rechte vorbehalten. Enthaltene Fremdbestandteile (lamejs, Sounds) stehen unter ihren eigenen Lizenzen, siehe LICENSE und SOUNDS-LIZENZEN.md. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Hörspiel">
+<meta name="apple-mobile-web-app-title" content="Hörspiel-Werkstatt">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ff7a3d">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -295,6 +296,8 @@
     #vol { height: 16px; } #vol::-webkit-slider-thumb { width: 32px; height: 32px; border-width: 4px; }
     .block .vbadge { font-size: 13px; top: 2px; right: 16px; }
   }
+  .copy { font-size: 13px; color: #8a7a5a; text-align: center; margin: 12px 0 0; }
+  #welcome .wcopy { position: absolute; bottom: 10px; left: 0; right: 0; margin: 0; font-size: 13px; color: rgba(255,255,255,.85); text-shadow: none; z-index: 2; }
 </style>
 </head>
 <body>
@@ -308,6 +311,7 @@
     <button class="btn" id="wOpen">📂 Projekt öffnen</button>
     <button class="btn" id="wSet">⚙ Einstellungen</button>
   </div>
+  <p class="copy wcopy">© 2026 Andreas Kuffel – alle Rechte vorbehalten</p>
 </div>
 
 <div id="settings" class="overlay hidden">
@@ -397,6 +401,7 @@
     <button class="btn" id="gear">⚙ Einstellungen</button>
     <button class="btn" id="home">🏠 Startbildschirm</button>
     <button class="btn" id="menuClose">Zurück</button>
+    <p class="copy">© 2026 Andreas Kuffel – alle Rechte vorbehalten</p>
   </div>
 </div>
 

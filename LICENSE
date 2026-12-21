@@ -1,0 +1,12 @@
+Copyright (c) 2026 Andreas Kuffel
+Alle Rechte vorbehalten. / All rights reserved.
+
+Die Hörspiel-Werkstatt (Code, Gestaltung und Texte) darf über die Webseite
+https://andykuffel.github.io/Hoerspiel-werkstatt/ frei benutzt werden.
+Kopieren, Verändern, Weitergeben oder Veröffentlichen des Codes ist ohne
+schriftliche Erlaubnis von Andreas Kuffel nicht gestattet.
+
+Ausgenommen sind enthaltene Bestandteile Dritter, die unter ihren eigenen
+Lizenzen stehen:
+- lamejs 1.2.1 (MP3-Encoder), LGPL-3.0, https://github.com/zhuker/lamejs
+- Eingebaute Geräusche: siehe SOUNDS-LIZENZEN.md (CC0 bzw. MIT)

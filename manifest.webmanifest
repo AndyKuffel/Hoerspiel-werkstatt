@@ -1,6 +1,6 @@
 {
   "name": "Hörspiel-Werkstatt",
-  "short_name": "Hörspiel",
+  "short_name": "Hörspiel-Werkstatt",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
