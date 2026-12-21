@@ -234,7 +234,7 @@
   .tile .e { font-size: 50px; line-height: 1.1; pointer-events: none; }
   .tile .n { font-size: 14px; font-weight: bold; pointer-events: none; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
   .tile .pv { display: none; }
-  .tile.playing { animation: wiggle .6s ease-in-out infinite; outline: 4px solid #fff; box-shadow: 0 0 0 7px rgba(0,0,0,.25); }
+  .tile.playing { outline: 4px solid #fff; box-shadow: 0 0 0 7px rgba(0,0,0,.25); }
   .tile:active { transform: scale(.96); }
   /* Menü für Eltern */
   #menu { background: rgba(0,0,0,.55); }
@@ -273,6 +273,27 @@
     #libsounds { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; padding-top: 8px; }
     .tile { padding: 6px 4px; border-radius: 16px; } .tile .e { font-size: 30px; } .tile .n { font-size: 12px; }
     #status { font-size: 13px; }
+  }
+
+  /* ---------- Version 18: Lautstärke kinderleicht ---------- */
+  #selbar { gap: 16px; padding: 10px 20px; }
+  #selName { min-width: 0; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #volBox { display: flex; align-items: center; gap: 12px; flex: 1; max-width: 560px; }
+  .btn.vbtn { background: #fff; color: #333; font-size: 26px; padding: 6px 14px; border-radius: 50%; width: 56px; height: 56px; flex: none; }
+  #vol { -webkit-appearance: none; appearance: none; flex: 1; width: auto; min-width: 80px; height: 22px; border-radius: 11px; touch-action: none;
+         background: linear-gradient(90deg, #d7ecff, #3498db 50%, #e74c3c); outline: none; }
+  #vol::-webkit-slider-thumb { -webkit-appearance: none; width: 44px; height: 44px; border-radius: 50%; background: #fff; border: 5px solid #ff7a3d; box-shadow: 0 3px 0 rgba(0,0,0,.25); cursor: pointer; }
+  #vol::-moz-range-thumb { width: 36px; height: 36px; border-radius: 50%; background: #fff; border: 5px solid #ff7a3d; cursor: pointer; }
+  #volVal { min-width: 60px; font-size: 20px; }
+  #selbar.none #volBox, #selbar.none #symBtn { opacity: .3; pointer-events: none; }
+  #selbar.none #selName { color: #8a7a5a; font-weight: normal; }
+  .block .vbadge { position: absolute; top: 4px; right: 22px; font-size: 18px; line-height: 1; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.3)); }
+  .block.tiny .vbadge { display: none; }
+  @media (max-width: 820px) { #selbar { gap: 10px; padding: 6px 10px; } .btn.vbtn { width: 46px; height: 46px; font-size: 21px; } #volVal { font-size: 16px; min-width: 48px; } #selName { max-width: 120px; } }
+  @media (orientation: landscape) and (max-height: 520px) {
+    #selbar { padding: 3px 10px; gap: 8px; } .btn.vbtn { width: 38px; height: 38px; font-size: 17px; padding: 0; }
+    #vol { height: 16px; } #vol::-webkit-slider-thumb { width: 32px; height: 32px; border-width: 4px; }
+    .block .vbadge { font-size: 13px; top: 2px; right: 16px; }
   }
 </style>
 </head>
@@ -395,12 +416,15 @@
   </div>
 </div>
 
-<div id="selbar" class="hidden">
+<div id="selbar" class="none">
   <b id="selName"></b>
-  <button class="btn" id="symBtn" title="Symbol, Farbe und Name ändern">🎨 Symbol</button>
-  <span>🔊<span class="long"> Lautstärke</span></span>
-  <input type="range" id="vol" min="0" max="200" step="5" value="100">
-  <span id="volVal">100 %</span>
+  <button class="btn" id="symBtn" title="Symbol, Farbe und Name ändern">🎨<span class="long"> Symbol</span></button>
+  <div id="volBox">
+    <button class="btn vbtn" id="volDown" title="Leiser">🔈</button>
+    <input type="range" id="vol" min="0" max="200" step="5" value="100" aria-label="Lautstärke">
+    <button class="btn vbtn" id="volUp" title="Lauter">🔊</button>
+    <span id="volVal">100 %</span>
+  </div>
 </div>
 
 <div id="dock">
@@ -1148,7 +1172,7 @@ function render() {
     el.style.minWidth = "10px";
     if (b.len * pps < 50) el.classList.add("tiny");
     el.style.left = b.start * pps + "px";
-    el.innerHTML = blockFace(b) + `<div class="name">${esc(b.label)}${b.vol !== 1 ? " · " + Math.round(b.vol * 100) + " %" : ""}</div>`;
+    el.innerHTML = blockFace(b) + `<div class="name">${esc(b.label)}</div>` + (b.vol !== 1 ? `<div class="vbadge">${b.vol === 0 ? "🔇" : b.vol < 1 ? "🔈" : "📢"}</div>` : "");
     for (const side of ["L", "R"]) {
       const h = document.createElement("div");
       h.className = "handle " + side;
@@ -1165,8 +1189,8 @@ function render() {
 function updateSelbar() {
   const b = blocks.find(x => x.id === selected);
   undoBtn.disabled = !undoStack.length;
-  selbar.classList.toggle("hidden", !b);
-  if (!b) return;
+  selbar.classList.toggle("none", !b);
+  if (!b) { selName.textContent = "👆 Block antippen"; volEl.value = 100; volVal.textContent = ""; return; }
   selName.textContent = b.label;
   volEl.value = Math.round(b.vol * 100);
   volVal.textContent = Math.round(b.vol * 100) + " %";
@@ -1350,6 +1374,17 @@ volEl.addEventListener("input", () => {
   b.vol = volEl.value / 100;
   render();
 });
+function volStep(d) {                                  // große Knöpfe: in 25-%-Schritten leiser/lauter
+  const b = blocks.find(x => x.id === selected);
+  if (!b) return;
+  const v = Math.max(0, Math.min(2, Math.round((b.vol + d) * 4) / 4));
+  if (v === b.vol) return;
+  pushHistory(snapshot());
+  b.vol = v;
+  render();
+}
+document.getElementById("volDown").onclick = () => volStep(-0.25);
+document.getElementById("volUp").onclick = () => volStep(0.25);
 volEl.addEventListener("change", () => {
   if (volBefore !== null && volBefore !== snapshot()) pushHistory(volBefore);
   volBefore = null;
@@ -1559,13 +1594,6 @@ function openLib() {
   library.classList.add("open");
   libBtn.classList.remove("wiggle");
   learned("hwSeenLib");
-  if (!knows("hwDragged")) {                              // beim ersten Mal wackeln die Kacheln: "fass mich an!"
-    [...libsoundsEl.querySelectorAll(".tile")].forEach((t, i) => {
-      t.classList.remove("wiggle"); void t.offsetWidth;
-      t.style.animationDelay = (0.3 + i * 0.08) + "s"; t.classList.add("wiggle");
-      t.addEventListener("animationend", () => { t.classList.remove("wiggle"); t.style.animationDelay = ""; }, { once: true });
-    });
-  }
 }
 function closeLib() { library.classList.remove("open"); stopPreview(); }
 libBtn.onclick = () => library.classList.contains("open") ? closeLib() : openLib();
