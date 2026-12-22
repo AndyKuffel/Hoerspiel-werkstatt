@@ -1692,9 +1692,9 @@ function stopMeter() {
   if (meterCtx) { meterCtx.close(); meterCtx = null; }
   recOverlay.classList.add("hidden");
 }
-document.getElementById("recStop").onclick = () => { if (mediaRec) mediaRec.stop(); };
+document.getElementById("recStop").onclick = () => stopRecording();
 window.addEventListener("keydown", e => {                      // Leertaste oder Enter beenden die Aufnahme
-  if (mediaRec && (e.code === "Space" || e.key === "Enter" || e.key === "Escape")) { e.preventDefault(); mediaRec.stop(); }
+  if (mediaRec && (e.code === "Space" || e.key === "Enter" || e.key === "Escape")) { e.preventDefault(); stopRecording(); }
 });
 
 const recBtn = document.getElementById("rec");
@@ -1754,8 +1754,24 @@ async function importVoice(input) {
 camFile.onchange = () => importVoice(camFile);
 memoFile.onchange = () => importVoice(memoFile);
 
+// Version 18: Schutz gegen doppeltes Starten (z. B. zweimal tippen, während das iPad nach dem Mikrofon fragt).
+// Sonst liefen zwei Aufnahmen, und eine davon ließ sich nicht mehr stoppen.
+let recStarting = false;
+const liveStreams = new Set();
+function stopAllStreams() { liveStreams.forEach(st => st.getTracks().forEach(t => t.stop())); liveStreams.clear(); }
+function stopRecording() {
+  if (mediaRec && mediaRec.state !== "inactive") { try { mediaRec.stop(); return; } catch (e) {} }
+  // Notbremse: kein laufender Recorder mehr bekannt, trotzdem alles aufräumen
+  clearInterval(recTimer); stopMeter(); stopAllStreams(); mediaRec = null;
+  recBtn.classList.remove("recording"); recBtn.textContent = "🎤 Aufnehmen"; statusEl.textContent = "";
+}
 recBtn.onclick = async () => {
-  if (mediaRec) { mediaRec.stop(); return; }
+  if (mediaRec) { stopRecording(); return; }
+  if (recStarting) return;
+  recStarting = true;
+  try { await startRecording(); } finally { recStarting = false; }
+};
+async function startRecording() {
   closeLib();
   statusEl.textContent = "";
   if (!window.isSecureContext) { showRecAlt("Die Seite ist nicht sicher geöffnet (keine https-Adresse)."); return; }
@@ -1784,18 +1800,22 @@ recBtn.onclick = async () => {
       return;
     }
   }
+  stopAllStreams();                                  // falls von früher noch ein Mikrofon offen ist
+  liveStreams.add(stream);
   const chunks = [];
   const recType = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t));
   try { mediaRec = recType ? new MediaRecorder(stream, { mimeType: recType }) : new MediaRecorder(stream); }
   catch (e) { mediaRec = new MediaRecorder(stream); }
   const recMime = mediaRec.mimeType || recType || "";
   mediaRec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  const thisRec = mediaRec;
   mediaRec.onstop = async () => {
-    clearInterval(recTimer);
+    clearInterval(timer);
     stopMeter();
     stream.getTracks().forEach(t => t.stop());
+    liveStreams.delete(stream);
     audioSession("auto");
-    mediaRec = null;
+    if (mediaRec === thisRec) mediaRec = null;
     recBtn.classList.remove("recording");
     recBtn.textContent = "🎤 Aufnehmen";
     statusEl.textContent = "";
@@ -1823,16 +1843,18 @@ recBtn.onclick = async () => {
   const limitSec = parseFloat(recLimit.value) * 60;
   const tStart = Date.now();
   const tickRec = () => {
+    if (mediaRec !== thisRec) { clearInterval(timer); return; }   // diese Aufnahme ist vorbei
     const left = Math.max(0, limitSec - (Date.now() - tStart) / 1000);
     const stumm = (Date.now() - tStart) > 2500 && meterPeak < 0.01;      // nach 2,5 s noch nichts gehört?
     statusEl.textContent = "Aufnahme läuft … noch " + fmt(Math.ceil(left));
     recTimeEl.textContent = "noch " + fmt(Math.ceil(left));
     recWarn.textContent = stumm ? "Ich höre nichts. Ist das Mikrofon an?" : "";
-    if (left <= 0 && mediaRec) mediaRec.stop();               // Grenze erreicht: stoppt von allein
+    if (left <= 0) stopRecording();                          // Grenze erreicht: stoppt von allein
   };
+  const timer = setInterval(tickRec, 250);
+  recTimer = timer;
   tickRec();
-  recTimer = setInterval(tickRec, 250);
-};
+}
 
 // ---------- Eigene Sounds laden ----------
 const fileInput = document.getElementById("file");
