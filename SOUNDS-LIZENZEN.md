@@ -82,3 +82,7 @@ Bearbeitung: gekürzt, zur nahtlosen Schleife überblendet, Lautstärke angeglic
 | 🔥 Feuer | https://bigsoundbank.com/fireplace-5-s2857.html | 40 s |
 | 🦇 Höhle | https://bigsoundbank.com/cave-1-s2135.html | 40 s |
 | 👻 Grusel | https://bigsoundbank.com/halloween-soundscape-1-s2129.html | 60 s |
+
+## Gesprochene Anleitung im Start-Hörspiel
+
+🗣️ „Anleitung“: künstliche Stimme, erzeugt mit Synthesia (synthesia.io) am 22.12.2026, Text von der Hörspiel-Werkstatt. Nicht CC0/MIT und nicht zur Weiterverwendung freigegeben; es gelten die Bedingungen von Synthesia. Dazu laufen 🌲 Wald und 😂 Lachen aus den Listen oben.
