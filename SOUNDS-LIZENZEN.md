@@ -1,6 +1,6 @@
 # Sounds und Lizenzen – Hörspiel-Werkstatt v12
 
-Alle 46 eingebauten Sounds dürfen frei benutzt, verändert und weitergegeben werden, auch in fertigen Hörspielen.
+Alle eingebauten Sounds (46 Geräusche und 10 Atmosphären) dürfen frei benutzt, verändert und weitergegeben werden, auch in fertigen Hörspielen.
 
 ## Quellen
 
@@ -63,3 +63,22 @@ Bearbeitung: mono, 32 kHz, MP3 56 kbit/s; Affe auf 3,2 s und Tröte auf 1,6 s ge
 ## Eigene Sounds für den Ordner-Import
 
 Gute Quellen für CC0-Sounds: freesound.org (Filter „Creative Commons 0“), bigsoundbank.com (alles CC0), kenney.nl (Audio-Pakete, CC0). Die Dateien einfach in einen Ordner legen und in der App mit „📁 Sound-Ordner laden“ öffnen.
+
+## Atmosphären – Herkunft und Lizenz
+
+Alle zehn stammen von BigSoundBank (Joseph Sardin). Jede Sound-Seite nennt „License CC0 (public domain)“, geprüft am 22.12.2026; Lizenzseite: https://bigsoundbank.com/licenses.html. Namensnennung ist nicht nötig.
+
+Bearbeitung: gekürzt, zur nahtlosen Schleife überblendet, Lautstärke angeglichen, mono, 32 kHz, MP3 56 kbit/s.
+
+| In der App | Original | Länge der Schleife |
+|---|---|---|
+| 🌲 Wald | https://bigsoundbank.com/forest-4-s2749.html | 45 s |
+| 🌙 Nacht | https://bigsoundbank.com/campaign-at-night-4-s1880.html | 30 s |
+| 🌊 Meer | https://bigsoundbank.com/beach-small-waves-s0265.html | 45 s |
+| 🏞️ Bach | https://bigsoundbank.com/brooklet-s0864.html | 30 s |
+| ☔ Langer Regen | https://bigsoundbank.com/summer-rain-on-terrace-s1019.html | 40 s |
+| 🌩️ Gewitter | https://bigsoundbank.com/rain-and-storm-2-s0740.html | 60 s |
+| 🌬️ Wind | https://bigsoundbank.com/whistling-of-the-wind-1-s0147.html | 45 s |
+| 🔥 Feuer | https://bigsoundbank.com/fireplace-5-s2857.html | 40 s |
+| 🦇 Höhle | https://bigsoundbank.com/cave-1-s2135.html | 40 s |
+| 👻 Grusel | https://bigsoundbank.com/halloween-soundscape-1-s2129.html | 60 s |
